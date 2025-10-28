@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+            color: #222;
+            line-height: 1.3;
+            overflow: hidden;
+            font-size: 12px;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 5px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .model-selector label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .model-selector select {
+            padding: 3px 8px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            font-size: 11px;
+            background: white;
+            color: #222;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+        .refresh-btn {
+            background: #34495e;
+            border: 1px solid #555;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 11px;
+        }
+
+        .refresh-btn:hover {
+            background: #455a64;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: calc(100vh - 34px);
+            gap: 1px;
+            background: #ddd;
+        }
+
+        .panel {
+            background: white;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #2c3e50;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .model-header {
+            background: #2c3e50;
+            color: white;
+            padding: 6px 8px;
+            border-radius: 3px;
+            margin-bottom: 6px;
+        }
+
+        .model-name {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .model-price {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .detail-section {
+            padding: 6px 8px;
+            border-bottom: 1px solid #e8e8e8;
+            background: #fafafa;
+            margin-bottom: 5px;
+            border-radius: 3px;
+        }
+
+        .section-label {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 3px;
+            letter-spacing: 0.3px;
+        }
+
+        .section-content {
+            font-size: 11px;
+            color: #222;
+            line-height: 1.4;
+        }
+
+        .color-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .color-item {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-size: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .color-item.top {
+            background: #fff3cd;
+            border-color: #ffc107;
+            font-weight: 600;
+        }
+
+        .spec-list {
+            list-style: none;
+            margin-top: 3px;
+        }
+
+        .spec-list li {
+            padding: 3px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 11px;
+        }
+
+        .spec-list li:last-child {
+            border-bottom: none;
+        }
+
+        .benefit-item, .offer-item {
+            background: #f9f9f9;
+            padding: 5px 6px;
+            border-radius: 3px;
+            margin-bottom: 4px;
+            border-left: 2px solid #2c3e50;
+        }
+
+        .benefit-item:last-child, .offer-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .benefit-name, .offer-name {
+            font-weight: 600;
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+
+        .benefit-value, .offer-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: #27ae60;
+            margin-bottom: 2px;
+        }
+
+        .benefit-desc, .offer-desc {
+            font-size: 10px;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .offer-validity {
+            font-size: 9px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .emi-calculator {
+            background: #f9f9f9;
+            padding: 8px;
+            border-radius: 3px;
+        }
+
+        .calc-row {
+            margin-bottom: 6px;
+        }
+
+        .calc-row label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 3px;
+        }
+
+        .calc-row input, .calc-row select {
+            width: 100%;
+            padding: 5px 6px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .calc-row input:focus, .calc-row select:focus {
+            outline: none;
+            border-color: #2c3e50;
+        }
+
+        .calc-btn {
+            width: 100%;
+            background: #2c3e50;
+            color: white;
+            padding: 6px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .calc-btn:hover {
+            background: #34495e;
+        }
+
+        .emi-result {
+            background: white;
+            padding: 8px;
+            border-radius: 3px;
+            margin-top: 6px;
+            border: 2px solid #2c3e50;
+        }
+
+        .emi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .emi-item {
+            text-align: center;
+        }
+
+        .emi-label {
+            font-size: 9px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .emi-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .empty-state, .loading, .error {
+            text-align: center;
+            padding: 30px 15px;
+            color: #999;
+            font-size: 11px;
+        }
+
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #2c3e50;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 8px;
+            border-radius: 3px;
+            border-left: 2px solid #c00;
+            font-size: 11px;
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+            
+            .emi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .model-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .model-selector select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🚗 Model Information System</h1>
+            <div class="header-right">
+                <div class="model-selector">
+                    <label>Select Model:</label>
+                    <select id="modelSelect" onchange="selectModel()">
+                        <option value="">-- Select a Model --</option>
+                    </select>
+                </div>
+                <button class="refresh-btn" onclick="loadData()">🔄 Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left Panel: Basic Info & Stock -->
+        <div class="panel">
+            <div class="panel-title">📊 Basic Information</div>
+            <div id="leftContent">
+                <div class="empty-state">
+                    <div style="font-size: 28px; margin-bottom: 8px;">📋</div>
+                    <p>Select a model to view details</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Offers, Benefits, EMI -->
+        <div class="panel">
+            <div class="panel-title">🎁 Offers & Benefits</div>
+            <div id="rightContent">
+                <div class="empty-state">
+                    <div style="font-size: 28px; margin-bottom: 8px;">💰</div>
+                    <p>Select a model to view offers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SHEET_ID = '1MDe1sl4-HqF7oni4YiBFpetad4caffpZ9mGJvo8Kyeg';
+        const API_KEY = 'AIzaSyCbXJDr958CXrUtgD-DSKoYb9R0js_9JL4';
+        const SHEET_NAME = 'Sheet1';
+
+        let sheetsData = [];
+        let selectedModel = null;
+
+        async function loadData() {
+            if (!SHEET_ID || SHEET_ID === 'YOUR_SHEET_ID_HERE') {
+                showError('Please set SHEET_ID in the code');
+                return;
+            }
+            if (!API_KEY || API_KEY === 'YOUR_API_KEY_HERE') {
+                showError('Please set API_KEY in the code');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}?key=${API_KEY}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data. Check your Sheet ID, API Key, and Sheet Name.');
+                }
+
+                const data = await response.json();
+                const rows = data.values;
+
+                if (!rows || rows.length === 0) {
+                    throw new Error('No data found in sheet');
+                }
+
+                sheetsData = [];
+                const headers = rows[0];
+                
+                for (let i = 1; i < rows.length; i++) {
+                    const row = {};
+                    headers.forEach((header, idx) => {
+                        row[header.trim()] = rows[i][idx] || '';
+                    });
+                    if (row.Model) sheetsData.push(row);
+                }
+
+                displayModels();
+                document.getElementById('leftContent').innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 28px; margin-bottom: 8px;">📋</div>
+                        <p>Select a model to view details</p>
+                    </div>
+                `;
+                document.getElementById('rightContent').innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 28px; margin-bottom: 8px;">💰</div>
+                        <p>Select a model to view offers</p>
+                    </div>
+                `;
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function displayModels() {
+            const modelSelect = document.getElementById('modelSelect');
+            const models = sheetsData.map(row => row.Model).filter(Boolean);
+            
+            modelSelect.innerHTML = '<option value="">-- Select a Model --</option>' +
+                models.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+        }
+
+        function selectModel() {
+            const idx = document.getElementById('modelSelect').value;
+            if (idx === '') {
+                document.getElementById('leftContent').innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 28px; margin-bottom: 8px;">📋</div>
+                        <p>Select a model to view details</p>
+                    </div>
+                `;
+                document.getElementById('rightContent').innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 28px; margin-bottom: 8px;">💰</div>
+                        <p>Select a model to view offers</p>
+                    </div>
+                `;
+                return;
+            }
+
+            selectedModel = sheetsData[idx];
+            displayModelDetails();
+        }
+
+        function displayModelDetails() {
+            if (!selectedModel) return;
+
+            const topColor = selectedModel.Top_Colour ? selectedModel.Top_Colour.trim().toLowerCase() : '';
+            
+            // LEFT PANEL - Basic Info
+            let leftHtml = `
+                <div class="model-header">
+                    <div class="model-name">${selectedModel.Model}</div>
+                    <div class="model-price">Ex Showroom: ₹${parseFloat(selectedModel.Base_Price || 0).toLocaleString('en-IN')}</div>
+                </div>
+            `;
+
+            // Stock & Top Color
+            leftHtml += `
+                <div class="detail-section">
+                    <div class="section-label">Stock Information</div>
+                    <div class="section-content">
+                        <strong>Total:</strong> ${selectedModel.Stock || 'N/A'} | <strong>Top Color:</strong> ${selectedModel.Top_Colour || 'N/A'}
+                    </div>
+                </div>
+            `;
+
+            // Available Colors
+            if (selectedModel.Colors) {
+                const colorsData = selectedModel.Colors.split(',').map(c => c.trim()).filter(Boolean);
+                leftHtml += `
+                    <div class="detail-section">
+                        <div class="section-label">Available Colors</div>
+                        <div class="color-list">
+                            ${colorsData.map(color => {
+                                const match = color.match(/(.+?)\((\d+)\)/);
+                                const name = match ? match[1].trim() : color;
+                                const stock = match ? match[2] : '0';
+                                const isTop = name.toLowerCase() === topColor;
+                                return `<div class="color-item ${isTop ? 'top' : ''}">${name} (${stock})${isTop ? ' ⭐' : ''}</div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Specifications
+            if (selectedModel.Specifications) {
+                const specs = selectedModel.Specifications.split(',').map(s => s.trim()).filter(Boolean);
+                leftHtml += `
+                    <div class="detail-section">
+                        <div class="section-label">Specifications</div>
+                        <ul class="spec-list">
+                            ${specs.map(spec => `<li>${spec}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            document.getElementById('leftContent').innerHTML = leftHtml;
+
+            // RIGHT PANEL - Offers, Benefits, EMI
+            let rightHtml = '';
+
+            // Benefits - Only show active ones
+            let benefitsData = [];
+            for (const key in selectedModel) {
+                if (key.startsWith('Benefit_Name')) {
+                    const num = key.replace('Benefit_Name', '');
+                    const status = selectedModel[`Benefit_Status${num}`] || 'Active';
+                    if (selectedModel[`Benefit_Name${num}`] && status.toLowerCase() === 'active') {
+                        benefitsData.push({
+                            name: selectedModel[`Benefit_Name${num}`],
+                            value: selectedModel[`Benefit_Value${num}`] || 'N/A',
+                            description: selectedModel[`Benefit_Description${num}`] || ''
+                        });
+                    }
+                }
+            }
+            
+            if (benefitsData.length > 0) {
+                rightHtml += `
+                    <div class="detail-section">
+                        <div class="section-label">Key Benefits</div>
+                        ${benefitsData.map(benefit => `
+                            <div class="benefit-item">
+                                <div class="benefit-name">${benefit.name}</div>
+                                <div class="benefit-value">₹${benefit.value}/- पर्यंत</div>
+                                <div class="benefit-desc">${benefit.description}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Offers - Only show active ones
+            let offersData = [];
+            for (const key in selectedModel) {
+                if (key.startsWith('Offer_Name')) {
+                    const num = key.replace('Offer_Name', '');
+                    const status = selectedModel[`Offer_Status${num}`] || 'Active';
+                    if (selectedModel[`Offer_Name${num}`] && status.toLowerCase() === 'active') {
+                        offersData.push({
+                            name: selectedModel[`Offer_Name${num}`],
+                            value: selectedModel[`Offer_Value${num}`] || 'N/A',
+                            description: selectedModel[`Offer_Description${num}`] || '',
+                            validity: selectedModel[`Valid_Till${num}`] || 'N/A'
+                        });
+                    }
+                }
+            }
+            
+            if (offersData.length > 0) {
+                rightHtml += `
+                    <div class="detail-section">
+                        <div class="section-label">Special Offers</div>
+                        ${offersData.map(offer => `
+                            <div class="offer-item">
+                                <div class="offer-name">${offer.name}</div>
+                                <div class="offer-value">₹${offer.value}/- पर्यंत</div>
+                                <div class="offer-desc">${offer.description}</div>
+                                <div class="offer-validity">Valid: ${offer.validity}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // EMI Calculator
+            rightHtml += `
+                <div class="detail-section">
+                    <div class="section-label">EMI Calculator</div>
+                    <div class="emi-calculator">
+                        <div class="calc-row">
+                            <label>Down Payment (₹)</label>
+                            <input type="number" id="downPayment" placeholder="Enter down payment" min="0">
+                        </div>
+                        <div class="calc-row">
+                            <label>Tenure (Months)</label>
+                            <select id="tenure">
+                                <option value="12">12 Months</option>
+                                <option value="24" selected>24 Months</option>
+                                <option value="36">36 Months</option>
+                                <option value="48">48 Months</option>
+                                <option value="60">60 Months</option>
+                            </select>
+                        </div>
+                        <button class="calc-btn" onclick="calculateEMI()">Calculate EMI</button>
+                        <div id="emiResult"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('rightContent').innerHTML = rightHtml;
+        }
+
+        function calculateEMI() {
+            if (!selectedModel) return;
+
+            const basePrice = parseFloat(selectedModel.Base_Price || 0);
+            const downPayment = parseFloat(document.getElementById('downPayment').value || 0);
+            const tenure = parseInt(document.getElementById('tenure').value);
+            const interestRate = parseFloat(selectedModel.Interest_Rate || 0);
+
+            if (downPayment > basePrice) {
+                document.getElementById('emiResult').innerHTML = '<div class="error" style="margin-top: 6px;">Down payment cannot exceed base price</div>';
+                return;
+            }
+
+            const principal = basePrice - downPayment;
+            const monthlyRate = interestRate / 12 / 100;
+            
+            let emi = 0;
+            if (monthlyRate > 0) {
+                emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenure)) / 
+                      (Math.pow(1 + monthlyRate, tenure) - 1);
+            } else {
+                emi = principal / tenure;
+            }
+
+            const totalAmount = emi * tenure;
+            const totalInterest = totalAmount - principal;
+
+            document.getElementById('emiResult').innerHTML = `
+                <div class="emi-result">
+                    <div class="emi-grid">
+                        <div class="emi-item">
+                            <div class="emi-label">Loan Amount</div>
+                            <div class="emi-value">₹${principal.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+                        </div>
+                        <div class="emi-item">
+                            <div class="emi-label">Monthly EMI</div>
+                            <div class="emi-value">₹${emi.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+                        </div>
+                        <div class="emi-item">
+                            <div class="emi-label">Total Interest</div>
+                            <div class="emi-value">₹${totalInterest.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+                        </div>
+                        <div class="emi-item">
+                            <div class="emi-label">Total Amount</div>
+                            <div class="emi-value">₹${totalAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('leftContent').innerHTML = `<div class="error">${message}</div>`;
+            document.getElementById('rightContent').innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showLoading() {
+            document.getElementById('leftContent').innerHTML = `<div class="loading"><div class="spinner"></div><p>Loading...</p></div>`;
+            document.getElementById('rightContent').innerHTML = `<div class="loading"><div class="spinner"></div><p>Loading...</p></div>`;
+        }
+
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>
