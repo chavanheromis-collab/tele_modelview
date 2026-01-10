@@ -1,115 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Model Viewer</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Information System</title>
 
 <style>
-/* ===== RESET ===== */
 *{margin:0;padding:0;box-sizing:border-box}
-
-/* ===== BASE ===== */
 body{
   font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
   background:#f0f0f0;
   color:#222;
   font-size:14px;
-  overflow:hidden;
+  overflow:hidden
 }
-
-/* ===== HEADER ===== */
 .header{
   background:#2c3e50;
   color:#fff;
-  padding:6px 0;
+  padding:6px 0
 }
 .header-content{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  padding:0 12px;
+  padding:0 12px
 }
 .header h1{font-size:17px}
 .header-right{display:flex;gap:8px}
-
-/* ===== CONTROLS ===== */
 select,button{
   padding:4px 10px;
-  font-size:13px;
+  font-size:13px
 }
 .refresh-btn{
   background:#34495e;
   color:#fff;
   border:1px solid #555;
-  cursor:pointer;
+  cursor:pointer
 }
-
-/* ===== LAYOUT ===== */
 .main-container{
   display:grid;
   grid-template-columns:1fr 1fr;
   height:calc(100vh - 42px);
   gap:1px;
-  background:#ddd;
+  background:#ddd
 }
 .panel{
   background:#fff;
   padding:10px;
-  overflow-y:auto;
+  overflow-y:auto
 }
 .panel-title{
-  font-weight:700;
   font-size:15px;
+  font-weight:700;
   margin-bottom:8px;
-  border-bottom:2px solid #2c3e50;
+  border-bottom:2px solid #2c3e50
 }
-
-/* ===== COMMON ===== */
 .detail-section{
   background:#fafafa;
   padding:8px;
   border-radius:4px;
-  margin-bottom:6px;
+  margin-bottom:6px
 }
 .section-label{
   font-size:12px;
   font-weight:700;
-  text-transform:uppercase;
   color:#666;
+  text-transform:uppercase;
+  margin-bottom:4px
 }
-
-/* ===== COLORS ===== */
-.color-list{display:flex;gap:5px;flex-wrap:wrap}
+.color-list{display:flex;flex-wrap:wrap;gap:5px}
 .color-item{
   padding:3px 8px;
   border:1px solid #ddd;
-  border-radius:3px;
+  border-radius:3px
 }
 .color-item.top{
   background:#fff3cd;
   border-color:#ffc107;
-  font-weight:600;
+  font-weight:600
 }
-
-/* ===== BENEFITS / OFFERS ===== */
 .benefit-item,.offer-item{
   background:#f9f9f9;
   padding:6px;
   border-left:3px solid #2c3e50;
-  margin-bottom:5px;
+  margin-bottom:5px
 }
 .benefit-value,.offer-value{
   font-weight:700;
-  color:#27ae60;
+  color:#27ae60
 }
-
-/* ===== EMI ===== */
 .calc-row{margin-bottom:6px}
 .calc-row label{font-size:12px;font-weight:600}
 .calc-row input,.calc-row select{
   width:100%;
-  padding:6px;
+  padding:6px
 }
 .calc-btn{
   width:100%;
@@ -117,23 +101,22 @@ select,button{
   color:#fff;
   padding:7px;
   border:none;
-  cursor:pointer;
+  cursor:pointer
 }
 .emi-result{
   border:2px solid #2c3e50;
   margin-top:7px;
-  padding:8px;
+  padding:8px
 }
 .emi-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:6px;
+  gap:6px
 }
-
-/* ===== STATES ===== */
 .loading,.empty-state,.error{
   text-align:center;
   padding:30px;
+  color:#777
 }
 .spinner{
   width:30px;
@@ -142,13 +125,16 @@ select,button{
   border-top:3px solid #2c3e50;
   border-radius:50%;
   animation:spin 1s linear infinite;
-  margin:0 auto 10px;
+  margin:0 auto 10px
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .error{
   background:#fee;
   color:#c00;
-  border-left:4px solid #c00;
+  border-left:4px solid #c00
+}
+@media(max-width:900px){
+  .main-container{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -159,7 +145,9 @@ select,button{
   <div class="header-content">
     <h1>🚗 Model Information System</h1>
     <div class="header-right">
-      <select id="modelSelect"></select>
+      <select id="modelSelect">
+        <option value="">-- Select Model --</option>
+      </select>
       <button class="refresh-btn" onclick="loadData()">🔄 Refresh</button>
     </div>
   </div>
@@ -170,7 +158,6 @@ select,button{
     <div class="panel-title">📊 Basic Information</div>
     <div id="leftContent" class="empty-state">Select a model</div>
   </div>
-
   <div class="panel">
     <div class="panel-title">🎁 Offers & Benefits</div>
     <div id="rightContent" class="empty-state">Select a model</div>
@@ -178,45 +165,47 @@ select,button{
 </div>
 
 <script>
-/* ===== CONFIG ===== */
+/* ===== CONFIG (NO ENCODING) ===== */
 const SHEET_ID = "1MDe1sl4-HqF7oni4YiBFpetad4caffpZ9mGJvo8Kyeg";
-const API_KEY = "AIzaSyBvh5Tqt8uzJmc6XHcRte1t5CjU8olwrE8";
-const SHEET_NAME = encodeURIComponent("Sheet1");
+const API_KEY  = "AIzaSyBvh5Tqt8uzJmc6XHcRte1t5CjU8olwrE8";
+const SHEET_NAME = "Sheet1"; // EXACT TAB NAME
 
-/* ===== STATE ===== */
 let sheetsData = [];
 let selectedModel = null;
 
 /* ===== LOAD DATA ===== */
 async function loadData(){
   showLoading();
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}?key=${API_KEY}`;
   try{
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}?key=${API_KEY}`;
     const res = await fetch(url);
-    if(!res.ok) throw "Sheet fetch failed";
-
+    if(!res.ok){
+      const txt = await res.text();
+      throw new Error(txt);
+    }
     const json = await res.json();
-    const [headers,...rows] = json.values;
+    const headers = json.values[0];
+    const rows = json.values.slice(1);
 
     sheetsData = rows.map(r=>{
-      const obj = {};
-      headers.forEach((h,i)=>obj[h.trim()] = r[i] || "");
-      return obj;
+      const o = {};
+      headers.forEach((h,i)=>o[h.trim()] = r[i] || "");
+      return o;
     }).filter(r=>r.Model);
 
     populateModels();
     resetPanels();
-  }catch(e){
-    showError(e);
+  }catch(err){
+    showError(err.message);
   }
 }
 
 /* ===== DROPDOWN ===== */
 function populateModels(){
   const sel = document.getElementById("modelSelect");
-  const unique = [...new Set(sheetsData.map(r=>r.Model))];
+  const uniqueModels = [...new Set(sheetsData.map(r=>r.Model))];
   sel.innerHTML = `<option value="">-- Select Model --</option>` +
-    unique.map(m=>`<option value="${m}">${m}</option>`).join("");
+    uniqueModels.map(m=>`<option value="${m}">${m}</option>`).join("");
   sel.onchange = ()=>selectModel(sel.value);
 }
 
@@ -233,92 +222,121 @@ function renderLeft(){
   const m = selectedModel;
   let html = `
   <div class="detail-section">
-    <strong>${m.Model}</strong><br>
+    <b>${m.Model}</b><br>
     Ex-Showroom: ₹${(+m.Base_Price||0).toLocaleString("en-IN")}
   </div>`;
 
+  if(m.Stock || m.Top_Colour){
+    html+=`
+    <div class="detail-section">
+      <div class="section-label">Stock</div>
+      Total: ${m.Stock||"N/A"} | Top Color: ${m.Top_Colour||"N/A"}
+    </div>`;
+  }
+
   if(m.Colors){
     const top = (m.Top_Colour||"").toLowerCase();
-    html += `<div class="detail-section"><div class="section-label">Colors</div><div class="color-list">`;
+    html+=`<div class="detail-section">
+      <div class="section-label">Available Colors</div>
+      <div class="color-list">`;
     m.Colors.split(",").forEach(c=>{
       const name=c.trim();
       html+=`<div class="color-item ${name.toLowerCase()==top?"top":""}">${name}</div>`;
     });
     html+=`</div></div>`;
   }
+
+  if(m.Specifications){
+    html+=`<div class="detail-section">
+      <div class="section-label">Specifications</div><ul>`;
+    m.Specifications.split(",").forEach(s=>{
+      html+=`<li>${s.trim()}</li>`;
+    });
+    html+=`</ul></div>`;
+  }
+
   document.getElementById("leftContent").innerHTML = html;
 }
 
 /* ===== RIGHT PANEL ===== */
 function renderRight(){
-  const m = selectedModel;
   let html = "";
-
-  html += parseBlocks(m,"Benefit");
-  html += parseBlocks(m,"Offer");
-  html += emiBlock();
-
+  html += renderBlocks("Benefit");
+  html += renderBlocks("Offer");
+  html += renderEMI();
   document.getElementById("rightContent").innerHTML = html;
 }
 
-/* ===== BENEFIT / OFFER PARSER ===== */
-function parseBlocks(m,type){
-  let out = "";
-  Object.keys(m).forEach(k=>{
-    const match = k.match(new RegExp(`^${type}_Name(\\d+)$`));
-    if(match){
-      const i = match[1];
-      if((m[`${type}_Status${i}`]||"Active").toLowerCase()!=="active")return;
-      out+=`
+function renderBlocks(type){
+  let block="";
+  Object.keys(selectedModel).forEach(k=>{
+    const m=k.match(new RegExp(`^${type}_Name(\\d+)$`));
+    if(m){
+      const i=m[1];
+      if((selectedModel[`${type}_Status${i}`]||"Active").toLowerCase()!=="active")return;
+      block+=`
       <div class="${type.toLowerCase()}-item">
-        <div><b>${m[k]}</b></div>
-        <div class="${type.toLowerCase()}-value">₹${m[`${type}_Value${i}`]||0}</div>
-        <div>${m[`${type}_Description${i}`]||""}</div>
+        <b>${selectedModel[k]}</b>
+        <div class="${type.toLowerCase()}-value">₹${selectedModel[`${type}_Value${i}`]||0}</div>
+        <div>${selectedModel[`${type}_Description${i}`]||""}</div>
       </div>`;
     }
   });
-  return out?`<div class="detail-section">${out}</div>`:"";
+  return block?`<div class="detail-section">${block}</div>`:"";
 }
 
 /* ===== EMI ===== */
-function emiBlock(){
+function renderEMI(){
   return `
   <div class="detail-section">
     <div class="section-label">EMI Calculator</div>
-    <input id="dp" placeholder="Down Payment">
-    <select id="tenure">
-      <option value="12">12</option>
-      <option value="24" selected>24</option>
-      <option value="36">36</option>
-    </select>
-    <button class="calc-btn" onclick="calcEMI()">Calculate</button>
+    <div class="calc-row">
+      <label>Down Payment</label>
+      <input id="dp" type="number">
+    </div>
+    <div class="calc-row">
+      <label>Tenure</label>
+      <select id="tenure">
+        <option value="12">12</option>
+        <option value="24" selected>24</option>
+        <option value="36">36</option>
+        <option value="48">48</option>
+      </select>
+    </div>
+    <button class="calc-btn" onclick="calcEMI()">Calculate EMI</button>
     <div id="emiResult"></div>
   </div>`;
 }
 
 function calcEMI(){
-  const p = (+selectedModel.Base_Price||0) - (+dp.value||0);
+  const price = +selectedModel.Base_Price||0;
+  const down = +dp.value||0;
+  if(down>=price)return;
+  const p = price-down;
   const r = (+selectedModel.Interest_Rate||0)/1200;
   const n = +tenure.value;
-  if(p<=0||n<=0)return;
-  const emi = r? (p*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1) : p/n;
-  emiResult.innerHTML = `Monthly EMI: ₹${emi.toFixed(0)}`;
+  const emi = r?(p*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1):p/n;
+  emiResult.innerHTML = `
+  <div class="emi-result">
+    Monthly EMI: ₹${emi.toFixed(0)}
+  </div>`;
 }
 
-/* ===== UI HELPERS ===== */
+/* ===== HELPERS ===== */
 function showLoading(){
-  leftContent.innerHTML = rightContent.innerHTML =
-    `<div class="loading"><div class="spinner"></div>Loading...</div>`;
+  leftContent.innerHTML=rightContent.innerHTML=
+  `<div class="loading"><div class="spinner"></div>Loading...</div>`;
 }
-function showError(e){
-  leftContent.innerHTML = rightContent.innerHTML =
-    `<div class="error">${e}</div>`;
+function showError(msg){
+  leftContent.innerHTML=rightContent.innerHTML=
+  `<div class="error">${msg}</div>`;
 }
 function resetPanels(){
-  leftContent.innerHTML = rightContent.innerHTML = "Select a model";
+  leftContent.innerHTML=rightContent.innerHTML="Select a model";
 }
 
 window.onload = loadData;
 </script>
+
 </body>
 </html>
